@@ -28,8 +28,8 @@ describe("demoCases", () => {
   });
 });
 
-function circleRequest(objective: Objective, fleetLimit?: string) {
-  const demo = demoCases.find((item) => item.id === "freeform-coverage")!;
+function demoRequest(caseId: string, objective: Objective, fleetLimit?: string) {
+  const demo = demoCases.find((item) => item.id === caseId)!;
   const scenario = scenarios.find((item) => item.id === demo.scenarioId)!;
   const settings = planningSettings(scenario.altitude, demo.settings);
   if (fleetLimit !== undefined) settings.maximumActiveDrones = fleetLimit;
@@ -38,18 +38,18 @@ function circleRequest(objective: Objective, fleetLimit?: string) {
     cloneSites(scenario), [], defaultSurvey, settings);
 }
 
-describe("circle demo planning", () => {
+describe.each(["freeform-coverage", "productive-sorties", "neighbor-fields-joint"])("%s demo planning", (caseId) => {
   it.each(["time", "flight", "balanced"] as const)(
     "makes the available fleet usable on the first %s request",
     (objective) => {
-      const request = circleRequest(objective);
+      const request = demoRequest(caseId, objective);
       expect(request.drones).toHaveLength(3);
       expect(request.maximum_active_drones).toBeNull();
     },
   );
 
   it("keeps an explicit operator fleet limit when selecting completion time", () => {
-    const request = circleRequest("time", "1");
+    const request = demoRequest(caseId, "time", "1");
     expect(request.criterion).toBe("completion_time");
     expect(request.maximum_active_drones).toBe(1);
   });

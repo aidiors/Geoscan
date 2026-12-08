@@ -10,7 +10,7 @@ export const demoCases: DemoCase[] = [
     highlights: ["Группировка галсов", "Меньше возвращений на базу", "Выбор после безопасного расписания"],
     expectedEvidence: ["Сравнение с исходным планом", "Проверен резерв АКБ", "Камера выключена на транзите"],
     recommendedObjective: "flight",
-    settings: { productiveRouting: true, fastHeuristic: false, turnRadius: 0, maximumActiveDrones: "1" },
+    settings: { productiveRouting: true, fastHeuristic: false, turnRadius: 0 },
   },
   {
     id: "freeform-coverage", scenarioId: "freeform-circle",
@@ -111,7 +111,7 @@ export const demoCases: DemoCase[] = [
     highlights: ["Съёмка двух областей", "Камера выключена между полями", "История проверенных улучшений"],
     expectedEvidence: ["Принадлежность галсов сохранена", "Проверены ресурс и камера", "Итог можно экспортировать"],
     recommendedObjective: "flight", settings: { productiveRouting: true, fastHeuristic: false,
-      turnRadius: 40, maximumActiveDrones: "1", windSpeed: 0 },
+      turnRadius: 40, windSpeed: 0 },
   },
 
 ];
