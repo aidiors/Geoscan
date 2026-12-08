@@ -1,7 +1,11 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { demoCases } from "@/features/demos/data/demoCases";
-import { scenarios } from "@/features/demos/data/scenarios";
+import { buildPlanRequest } from "@/features/planner/api/buildPlanRequest";
+import { defaultSurvey, planningSettings } from "@/features/planner/model/defaults";
+import type { Objective } from "@/features/planner/model/types";
+import { demoCases } from "./demoCases";
+import { cloneFleet, cloneSites, scenarios } from "./scenarios";
 
 describe("demoCases", () => {
   it("keeps every case connected to a real scenario and presentation evidence", () => {
@@ -21,5 +25,32 @@ describe("demoCases", () => {
     const diagnostic = demoCases.find((demoCase) => demoCase.id === "infeasible-weather");
 
     expect(diagnostic?.settings?.windSpeed).toBeGreaterThan(20);
+  });
+});
+
+function circleRequest(objective: Objective, fleetLimit?: string) {
+  const demo = demoCases.find((item) => item.id === "freeform-coverage")!;
+  const scenario = scenarios.find((item) => item.id === demo.scenarioId)!;
+  const settings = planningSettings(scenario.altitude, demo.settings);
+  if (fleetLimit !== undefined) settings.maximumActiveDrones = fleetLimit;
+  if (objective === "balanced") settings.deadline = "30";
+  return buildPlanRequest(objective, scenario.task, scenario, cloneFleet(),
+    cloneSites(scenario), [], defaultSurvey, settings);
+}
+
+describe("circle demo planning", () => {
+  it.each(["time", "flight", "balanced"] as const)(
+    "makes the available fleet usable on the first %s request",
+    (objective) => {
+      const request = circleRequest(objective);
+      expect(request.drones).toHaveLength(3);
+      expect(request.maximum_active_drones).toBeNull();
+    },
+  );
+
+  it("keeps an explicit operator fleet limit when selecting completion time", () => {
+    const request = circleRequest("time", "1");
+    expect(request.criterion).toBe("completion_time");
+    expect(request.maximum_active_drones).toBe(1);
   });
 });

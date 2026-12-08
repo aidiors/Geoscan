@@ -20,7 +20,7 @@ export const demoCases: DemoCase[] = [
     expectedEvidence: ["Аудит безопасности пройден", "Показано сравнение налёта", "Кадры сохранены в экспорте"],
     recommendedObjective: "flight",
     settings: { productiveRouting: true, fastHeuristic: false, turnRadius: 0,
-      maximumActiveDrones: "1", windSpeed: 0 },
+      windSpeed: 0 },
   },
   {
     id: "safe-urban-survey",
